@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALASH — Ұлттық Білім Беру Порталы</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel / Playfair Display for Serif Logo & Inter / Montserrat for Cyrillic/Kazakh UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alashNavy: '#021833',
+                        alashNavyLight: '#07274d',
+                        alashCream: '#FAF6EE',
+                        alashBeige: '#E5E2D9',
+                        alashTan: '#CBB389',
+                        alashTanHover: '#bfa374',
+                        alashGold: '#B48A3E',
+                        alashGoldText: '#C8AF82',
+                    },
+                    fontFamily: {
+                        serifLogo: ['"Cinzel"', '"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for smooth aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E5E2D9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBB389;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B48A3E;
+        }
+
+        /* Sidebar Navigation Button matching the exact reference design */
+        .nav-pill-btn {
+            background-color: #CBB389;
+            border: 1.5px solid #FFFFFF;
+            border-radius: 10px;
+            color: #FFFFFF;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .nav-pill-btn:hover {
+            background-color: #bfa374;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(203, 179, 137, 0.35);
+        }
+
+        .nav-pill-btn.active {
+            background-color: #B48A3E;
+            border-color: #FAF6EE;
+            box-shadow: 0 0 0 2px rgba(200, 175, 130, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+            font-weight: 600;
+        }
+
+        /* Smooth fade-in animation for tab switching */
+        .tab-content {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-alashBeige text-alashNavy font-sans antialiased selection:bg-alashTan selection:text-alashNavy overflow-x-hidden">
+
+    <!-- Mobile Backdrop Overlay -->
+    <div id="mobileOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- LEFT SIDEBAR (Fixed on desktop, drawer on mobile) -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[250px] bg-alashNavy text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0 shadow-2xl lg:shadow-none">
+            
+            <!-- Top Section: Logo & Navigation -->
+            <div class="p-4">
+                <!-- Logo Header Box matching screenshot -->
+                <div class="flex items-center justify-between gap-3 pb-3">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+                        <!-- Cream Square Emblem Box with Gold Border -->
+                        <div class="w-[54px] h-[54px] bg-alashCream border-[1.5px] border-alashGoldText rounded-[4px] p-1 flex items-center justify-center shrink-0 shadow-sm">
+                            <!-- Custom SVG Recreation of the ALASH Yurt + Open Book + Qoshqar Muiz Logo -->
+                            <svg viewBox="0 0 200 200" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Top Qoshqar Muiz (Ram's Horn) Ornament in Gold -->
+                                <path d="M100 10 L106 22 L100 28 L94 22 Z" fill="#B48A3E"/>
+                                <path d="M100 26 C92 26 86 32 86 38 C86 43 90 46 94 46 C97 46 99 43 99 40 C99 38 97 36 95 36 C93 36 92 38 93 40" stroke="#B48A3E" stroke-width="4.5" stroke-linecap="round"/>
+                                <path d="M100 26 C108 26 114 32 114 38 C114 43 110 46 106 46 C103 46 101 43 101 40 C101 38 103 36 105 36 C107 36 108 38 107 40" stroke="#B48A3E" stroke-width="4.5" stroke-linecap="round"/>
+                                <path d="M86 36 C78 36 74 42 74 48 C80 44 86 43 93 45" fill="#B48A3E"/>
+                                <path d="M114 36 C122 36 126 42 126 48 C120 44 114 43 107 45" fill="#B48A3E"/>
+                                <path d="M100 44 L104 52 L100 60 L96 52 Z" fill="#B48A3E"/>
+
+                                <!-- Outer Dark Navy Arch & Inner Gold Arch -->
+                                <path d="M26 135 C12 90 36 42 78 32" stroke="#021833" stroke-width="5.5" stroke-linecap="round"/>
+                                <path d="M174 135 C188 90 164 42 122 32" stroke="#021833" stroke-width="5.5" stroke-linecap="round"/>
+                                <path d="M31 132 C20 92 42 50 76 41" stroke="#B48A3E" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M169 132 C180 92 158 50 124 41" stroke="#B48A3E" stroke-width="3" stroke-linecap="round"/>
+
+                                <!-- Stylized Yurt (Киіз үй) Dome & Shanyrak -->
+                                <path d="M36 96 C46 72 74 58 100 52 C126 58 154 72 164 96" stroke="#021833" stroke-width="4.5" stroke-linejoin="round"/>
+                                <!-- Shanyrak Cross Beams -->
+                                <path d="M64 70 L114 96" stroke="#021833" stroke-width="3.5"/>
+                                <path d="M132 67 C110 70 92 82 88 96" stroke="#021833" stroke-width="4.5"/>
+                                <path d="M138 70 C118 76 102 86 92 96" stroke="#021833" stroke-width="3.5"/>
+                                <polygon points="98,55 83,63 98,74" fill="#021833"/>
+
+                                <!-- Yurt Upper Windows / Kerege Lattice Top -->
+                                <path d="M36 96 Q100 112 164 96" stroke="#021833" stroke-width="4"/>
+                                <rect x="46" y="85" width="7" height="14" transform="rotate(18 46 85)" stroke="#021833" stroke-width="3" fill="#FAF6EE"/>
+                                <rect x="64" y="90" width="7" height="14" transform="rotate(10 64 90)" stroke="#021833" stroke-width="3" fill="#FAF6EE"/>
+                                <rect x="85" y="93" width="9" height="14" stroke="#021833" stroke-width="3" fill="#FAF6EE"/>
+                                <rect x="106" y="93" width="9" height="14" stroke="#021833" stroke-width="3" fill="#FAF6EE"/>
+                                <rect x="128" y="91" width="7" height="14" transform="rotate(-10 128 91)" stroke="#021833" stroke-width="3" fill="#FAF6EE"/>
+                                <rect x="147" y="86" width="7" height="14" transform="rotate(-18 147 86)" stroke="#021833" stroke-width="3" fill="#FAF6EE"/>
+
+                                <!-- Yurt Walls & Central Sykyrlauyk (Entrance Portal) -->
+                                <line x1="36" y1="96" x2="36" y2="140" stroke="#021833" stroke-width="4.5"/>
+                                <line x1="164" y1="96" x2="164" y2="140" stroke="#021833" stroke-width="4.5"/>
+                                <path d="M36 116 Q100 132 164 116" stroke="#021833" stroke-width="3.5"/>
+                                <line x1="36" y1="116" x2="66" y2="104" stroke="#021833" stroke-width="3.5"/>
+                                <line x1="164" y1="116" x2="134" y2="104" stroke="#021833" stroke-width="3.5"/>
+
+                                <!-- Left & Right Wall Pillars -->
+                                <rect x="65" y="135" width="16" height="18" fill="#021833"/>
+                                <rect x="119" y="135" width="16" height="18" fill="#021833"/>
+                                <rect x="65" y="123" width="7" height="9" fill="#021833"/>
+                                <rect x="74" y="123" width="7" height="9" fill="#021833"/>
+                                <rect x="119" y="123" width="7" height="9" fill="#021833"/>
+                                <rect x="128" y="123" width="7" height="9" fill="#021833"/>
+
+                                <!-- Center Portal Columns -->
+                                <rect x="85" y="107" width="8" height="58" fill="#021833"/>
+                                <rect x="107" y="107" width="8" height="58" fill="#021833"/>
+                                <rect x="96" y="119" width="8" height="9" fill="#021833"/>
+                                <rect x="96" y="133" width="8" height="32" fill="#021833"/>
+
+                                <!-- Open Book Base (Білім кітабы) -->
+                                <path d="M30 135 Q65 147 100 162 Q135 147 170 135 L170 148 Q135 153 100 175 Q65 153 30 148 Z" fill="#021833"/>
+                                <!-- Gold Book Pages -->
+                                <path d="M18 156 C45 143 75 152 98 176 C74 157 44 150 12 162 Z" fill="#B48A3E"/>
+                                <path d="M182 156 C155 143 125 152 102 176 C126 157 156 150 188 162 Z" fill="#B48A3E"/>
+                                <!-- Dark Navy Book Cover -->
+                                <path d="M12 166 C44 152 74 160 98 180 C72 172 42 162 6 173 Z" fill="#021833"/>
+                                <path d="M188 166 C156 152 126 160 102 180 C128 172 158 162 194 173 Z" fill="#021833"/>
+
+                                <!-- Bottom Gold Diamond Flourish -->
+                                <path d="M100 177 L105 184 L100 191 L95 184 Z" fill="#B48A3E"/>
+                                <path d="M74 181 Q88 185 99 196 Q92 187 74 181 Z" fill="#B48A3E"/>
+                                <path d="M126 181 Q112 185 101 196 Q108 187 126 181 Z" fill="#B48A3E"/>
+                            </svg>
+                        </div>
+
+                        <!-- ALASH Gold Serif Brand Name -->
+                        <span class="font-serifLogo text-[25px] tracking-wider text-alashGoldText font-semibold select-none">
+                            ALASH
+                        </span>
+                    </div>
+
+                    <!-- Close Button for Mobile Drawer -->
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden text-alashGoldText hover:text-white p-1">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Thin Horizontal Divider Line below Logo Header -->
+                <div class="h-[1px] w-full bg-white/35 my-2"></div>
+
+                <!-- Navigation Buttons (5 Rounded Tan Rectangles with White Borders) -->
+                <nav class="mt-5 flex flex-col gap-3.5">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-pill-btn active w-full py-2.5 px-4 flex items-center justify-between text-[15px] font-medium cursor-pointer">
+                        <span class="w-5 flex items-center justify-center opacity-85">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        </span>
+                        <span class="text-right flex-1">Басты бет</span>
+                    </button>
+
+                    <button onclick="switchTab('path')" id="nav-path" class="nav-pill-btn w-full py-2.5 px-4 flex items-center justify-between text-[15px] font-medium cursor-pointer">
+                        <span class="w-5 flex items-center justify-center opacity-85">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                        </span>
+                        <span class="text-right flex-1">Оқу жолы</span>
+                    </button>
+
+                    <button onclick="switchTab('courses')" id="nav-courses" class="nav-pill-btn w-full py-2.5 px-4 flex items-center justify-between text-[15px] font-medium cursor-pointer">
+                        <span class="w-5 flex items-center justify-center opacity-85">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </span>
+                        <span class="text-right flex-1">Курстар</span>
+                    </button>
+
+                    <button onclick="switchTab('tests')" id="nav-tests" class="nav-pill-btn w-full py-2.5 px-4 flex items-center justify-between text-[15px] font-medium cursor-pointer">
+                        <span class="w-5 flex items-center justify-center opacity-85">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        </span>
+                        <span class="text-right flex-1">Тесттер</span>
+                    </button>
+
+                    <button onclick="switchTab('stats')" id="nav-stats" class="nav-pill-btn w-full py-2.5 px-4 flex items-center justify-between text-[15px] font-medium cursor-pointer">
+                        <span class="w-5 flex items-center justify-center opacity-85">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                        </span>
+                        <span class="text-right flex-1">Статистика</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Bottom ALASH Branding matching screenshot -->
+            <div class="pb-3 pt-8 text-center select-none">
+                <span class="font-serifLogo text-[24px] tracking-widest text-alashGoldText/95 font-semibold">
+                    ALASH
+                </span>
+            </div>
+        </aside>
+
+        <!-- MAIN RIGHT AREA (Top Header + Beige Workspace) -->
+        <div class="flex-1 flex flex-col min-w-0">
+            
+            <!-- TOP HEADER BAR (Cream #FAF6EE, height ~80px) -->
+            <header class="h-[80px] bg-alashCream border-b border-[#dcd6c8] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20">
+                <!-- Left: Mobile Hamburger Button & Current Page Breadcrumb -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg bg-alashNavy text-alashGoldText hover:bg-alashNavyLight transition" aria-label="Мәзірді ашу">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-2 text-sm text-alashNavy/70">
+                        <span class="font-medium text-alashNavy">ALASH English Platform</span>
+                        <span>/</span>
+                        <span id="headerPageTitle" class="text-alashGold font-semibold">Басты бет</span>
+                    </div>
+                </div>
+
+                <!-- Right: User Profile Pill matching screenshot ("Оқушы аты" + Warm Tan Circle, NO grade/class) -->
+                <button onclick="openProfileModal()" class="flex items-center gap-4 group py-1.5 px-3 rounded-full hover:bg-alashBeige/50 transition cursor-pointer" title="Профильді өңдеу">
+                    <!-- Circular Avatar Placeholder in Warm Tan (#CBB389) -->
+                <!-- Right: User Profile Pill matching screenshot ("Оқушы аты" + Warm Tan Circle ONLY) -->
+                <button onclick="openProfileModal()" class="flex items-center gap-4 group py-1.5 px-3 rounded-full hover:bg-alashBeige/50 transition cursor-pointer" title="Аты-жөнді өңдеу">
+                    <!-- Circular Avatar Placeholder in Warm Tan (#CBB389) -->
+                    <div id="headerAvatar" class="w-[50px] h-[50px] rounded-full bg-alashTan flex items-center justify-center text-white font-semibold text-lg shadow-inner border border-white group-hover:bg-alashGold transition">
+                        <svg id="defaultUserIcon" class="w-6 h-6 text-white/90" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                        <span id="userInitials" class="hidden">ОА</span>
+                    </div>
+                    <div class="text-left">
+                        <div id="headerStudentName" class="text-[15px] font-medium text-gray-900 group-hover:text-alashNavy transition">
+                            Оқушы аты
+                        </div>
+                    </div>
+                </button>
+            </header>
+
+            <!-- MAIN CONTENT WORKSPACE (Soft Warm Beige #E5E2D9) -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+                <!-- ========================================== -->
+                <!-- TAB 1: БАСТЫ БЕТ (HOME / DASHBOARD)        -->
+                <!-- ========================================== -->
+                <section id="tab-home" class="tab-content space-y-6">
+                    <!-- Welcome Hero Banner -->
+                    <div class="bg-alashNavy rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg border border-alashGoldText/30">
+                        <!-- Decorative Subtle Gold Arch Pattern on Right -->
+                        <div class="absolute -right-12 -bottom-16 w-64 h-64 rounded-full border-[14px] border-alashGoldText/10 pointer-events-none"></div>
+                        <div class="absolute -right-4 -bottom-8 w-48 h-48 rounded-full border-[8px] border-alashTan/15 pointer-events-none"></div>
+
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div class="space-y-2 max-w-2xl">
+                                <span class="inline-block px-3 py-1 rounded-full bg-alashTan/20 border border-alashGoldText/40 text-alashGoldText text-xs font-semibold tracking-wide">
+                                    ALASH ENGLISH • АҒЫЛШЫН ТІЛІН ЕРКІН МЕҢГЕР
+                                </span>
+                                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-alashCream">
+                                    Қош келдіңіз, <span id="welcomeStudentName" class="text-alashGoldText">Оқушы аты</span>!
+                                </h1>
+                                <p class="text-sm sm:text-base text-alashCream/80 leading-relaxed">
+                                    Ағылшын тілін жүйелі түрде үйреніңіз: грамматика, сөздік қор, тыңдалым және еркін сөйлеу дағдыларын күн сайын дамытыңыз.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-3 shrink-0">
+                                <button onclick="switchTab('tests')" class="bg-alashNavyLight hover:bg-alashTan/30 text-alashGoldText font-semibold px-5 py-3 rounded-xl border border-alashGoldText/60 transition flex items-center gap-2 cursor-pointer">
+                                    <span>Деңгейлік тест тапсыру</span>
+                                </button>
+                                <button onclick="switchTab('path')" class="bg-alashTan hover:bg-alashGold text-white font-semibold px-6 py-3 rounded-xl border border-white/80 shadow-md transition flex items-center gap-2 cursor-pointer">
+                                    <span>Сабақты бастау</span>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Progress Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Card 1 -->
+                        <div class="bg-alashCream rounded-xl p-5 border border-alashTan/50 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-alashNavy text-alashGoldText flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-alashNavy/70 font-medium">Аяқталған сабақтар</p>
+                                <p id="statCompletedLessons" class="text-2xl font-bold text-alashNavy">14 / 24</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-alashCream rounded-xl p-5 border border-alashTan/50 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-alashTan text-white flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-alashNavy/70 font-medium">Жатталған сөздер</p>
+                                <p id="statWordsLearned" class="text-2xl font-bold text-alashNavy">420 сөз</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-alashCream rounded-xl p-5 border border-alashTan/50 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-alashGold text-white flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-alashNavy/70 font-medium">Жиналған ұпай</p>
+                                <p id="statPoints" class="text-2xl font-bold text-alashNavy">1 450 XP</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="bg-alashCream rounded-xl p-5 border border-alashTan/50 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-alashNavyLight text-alashGoldText flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-alashNavy/70 font-medium">Үздіксіз оқу күні</p>
+                                <p class="text-2xl font-bold text-alashNavy">7 күн</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Two Column Section: Continue Learning & Word of the Day -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left 2 Cols: Active English Modules -->
+                        <div class="lg:col-span-2 bg-alashCream rounded-2xl p-6 border border-alashTan/40 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-lg font-bold text-alashNavy">Белсенді ағылшын бөлімдері</h2>
+                                <button onclick="switchTab('courses')" class="text-sm font-semibold text-alashGold hover:underline cursor-pointer">Барлық курстар →</button>
+                            </div>
+
+                            <div class="space-y-4">
+                                <!-- Active Course Item 1 -->
+                                <div class="p-4 rounded-xl bg-alashBeige/60 border border-alashTan/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="space-y-1 flex-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-alashNavy text-alashGoldText">Grammar • B1</span>
+                                            <span class="text-xs text-alashNavy/70">6-сабақ / 8 сабақ</span>
+                                        </div>
+                                        <h3 class="font-bold text-alashNavy">Present Perfect vs Past Simple шақтары</h3>
+                                        <div class="w-full bg-white rounded-full h-2.5 mt-2 overflow-hidden border border-alashTan/30">
+                                            <div class="bg-alashGold h-2.5 rounded-full" style="width: 75%"></div>
+                                        </div>
+                                    </div>
+                                    <button onclick="openLessonModal('Present Perfect vs Past Simple', 'Іс-әрекеттің нәтижесі маңызды болғанда Present Perfect (have/has + V3), ал нақты уақыты көрсетілсе Past Simple (V2) қолданылады. Мысалы: I have visited Astana. / I visited Astana last year.', 150, 'grammar')" class="shrink-0 bg-alashNavy hover:bg-alashNavyLight text-alashCream text-sm font-medium px-4 py-2.5 rounded-lg transition cursor-pointer">
+                                        Жалғастыру
+                                    </button>
+                                </div>
+
+                                <!-- Active Course Item 2 -->
+                                <div class="p-4 rounded-xl bg-alashBeige/60 border border-alashTan/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="space-y-1 flex-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-alashTan text-white">Speaking & Listening</span>
+                                            <span class="text-xs text-alashNavy/70">3-сабақ / 6 сабақ</span>
+                                        </div>
+                                        <h3 class="font-bold text-alashNavy">Күнделікті диалогтар және еркін сөйлеу</h3>
+                                        <div class="w-full bg-white rounded-full h-2.5 mt-2 overflow-hidden border border-alashTan/30">
+                                            <div class="bg-alashNavy h-2.5 rounded-full" style="width: 50%"></div>
+                                        </div>
+                                    </div>
+                                    <button onclick="openLessonModal('Speaking: Expressing Opinions', 'Өз ойыңызды ағылшын тілінде әдемі жеткізу тіркестері: In my opinion..., From my perspective..., I strongly believe that..., To be honest...', 140, 'speaking')" class="shrink-0 bg-alashNavy hover:bg-alashNavyLight text-alashCream text-sm font-medium px-4 py-2.5 rounded-lg transition cursor-pointer">
+                                        Жалғастыру
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Col: English Phrase of the Day & Daily Goals -->
+                        <div class="bg-alashCream rounded-2xl p-6 border border-alashTan/40 shadow-sm flex flex-col justify-between space-y-5">
+                            <div>
+                                <div class="flex items-center gap-2 text-alashGold font-semibold text-sm mb-2">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    <span>Күн сөз тіркесі (Idiom of the Day)</span>
+                                </div>
+                                <blockquote class="p-4 rounded-xl bg-alashNavy text-alashCream text-sm leading-relaxed border-l-4 border-alashTan">
+                                    <p class="font-bold text-alashGoldText text-base">«Practice makes perfect»</p>
+                                    <p class="mt-1 text-xs text-alashCream/90">Аудармасы: «Тәжірибе шеберлікке жеткізеді» — Күн сайын 15 минут жаттығу жасау үлкен нәтиже береді.</p>
+                                </blockquote>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <h3 class="text-sm font-bold text-alashNavy">Бүгінгі тілдік мақсаттар</h3>
+                                <label class="flex items-center gap-3 p-2.5 rounded-lg bg-alashBeige/50 cursor-pointer hover:bg-alashBeige transition">
+                                    <input type="checkbox" checked class="w-4 h-4 accent-alashNavy rounded">
+                                    <span class="text-sm text-alashNavy line-through opacity-75">15 жаңа ағылшын сөзін қайталау</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-2.5 rounded-lg bg-alashBeige/50 cursor-pointer hover:bg-alashBeige transition">
+                                    <input type="checkbox" class="w-4 h-4 accent-alashNavy rounded">
+                                    <span class="text-sm text-alashNavy">Тыңдалым (Listening) жаттығуын орындау</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 2: ОҚУ ЖОЛЫ (A1 TO C2 LEARNING PATH)    -->
+                <!-- ========================================== -->
+                <section id="tab-path" class="tab-content hidden space-y-6">
+                    <div class="bg-alashCream rounded-2xl p-6 border border-alashTan/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-alashNavy">Ағылшын тілін үйрену жолы (A1 — C2)</h1>
+                            <p class="text-sm text-alashNavy/75 mt-1">Еуропалық CEFR стандарты бойынша A1 бастауыш деңгейінен C2 кәсіби деңгейіне дейін жүйелі оқыңыз.</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-alashBeige px-4 py-2.5 rounded-xl border border-alashTan/50">
+                            <span class="text-xs font-semibold text-alashNavy">Барлығы: 6 деңгей (A1–C2)</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Step-by-Step A1 to C2 Roadmap -->
+                    <div class="relative pl-6 sm:pl-10 space-y-5 before:content-[''] before:absolute before:left-[15px] sm:before:left-[23px] before:top-4 before:bottom-4 before:w-1 before:bg-alashTan/60 before:rounded-full">
+                        
+                        <!-- Level A1 -->
+                        <div class="relative bg-alashCream rounded-2xl p-5 border-2 border-alashGold shadow-sm">
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-5 w-8 h-8 rounded-full bg-alashGold text-white flex items-center justify-center font-bold text-xs ring-4 ring-alashBeige">
+                                A1
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-alashGold">A1 • Beginner (Бастауыш деңгей)</span>
+                                    <h3 class="text-lg font-bold text-alashNavy">Әліпби, оқу ережелері және алғашқы тіркестер</h3>
+                                    <p class="text-sm text-alashNavy/80">To be етістігі, сандар, отбасы, сәлемдесу және күнделікті 350 базалық сөз.</p>
+                                </div>
+                                <button onclick="openLessonModal('A1 Beginner: To Be & Basic Greetings', 'Ағылшын тілінде өзін таныстыру, am/is/are етістіктерін дұрыс қолдану және қарапайым сұрақтар қою.', 100, 'grammar')" class="shrink-0 px-4 py-2 rounded-xl border border-alashNavy text-alashNavy hover:bg-alashNavy hover:text-white text-sm font-semibold transition cursor-pointer">
+                                    Сабақты ашу
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level A2 -->
+                        <div class="relative bg-alashCream rounded-2xl p-5 border-2 border-alashGold shadow-sm">
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-5 w-8 h-8 rounded-full bg-alashGold text-white flex items-center justify-center font-bold text-xs ring-4 ring-alashBeige">
+                                A2
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-alashGold">A2 • Elementary (Қарапайым деңгей)</span>
+                                    <h3 class="text-lg font-bold text-alashNavy">Өткен және келер шақтар, саяхат пен тұрмыс</h3>
+                                    <p class="text-sm text-alashNavy/80">Past Simple, Future Simple, салыстырмалы сын есімдер және дүкенде, әуежайда сөйлесу.</p>
+                                </div>
+                                <button onclick="openLessonModal('A2 Elementary: Past Simple & Travel Phrases', 'Өткен шақта оқиғаларды баяндау, дұрыс және бұрыс етістіктер (Irregular Verbs) кестесі.', 120, 'vocabulary')" class="shrink-0 px-4 py-2 rounded-xl border border-alashNavy text-alashNavy hover:bg-alashNavy hover:text-white text-sm font-semibold transition cursor-pointer">
+                                    Сабақты ашу
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level B1 -->
+                        <div class="relative bg-alashNavy text-alashCream rounded-2xl p-5 border-2 border-alashTan shadow-lg">
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-5 w-8 h-8 rounded-full bg-alashTan text-alashNavy flex items-center justify-center font-bold text-xs ring-4 ring-alashBeige">
+                                B1
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded bg-alashTan text-alashNavy text-xs font-bold">B1 • Intermediate</span>
+                                        <span class="text-xs text-alashGoldText">Орта деңгей</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-white">Present Perfect, шартты сөйлемдер және еркін диалог</h3>
+                                    <p class="text-sm text-alashCream/80">Тәжірибе мен нәтижені сипаттау, өз пікірін дәлелдеу және подкасттарды түсіну.</p>
+                                </div>
+                                <button onclick="openLessonModal('B1 Intermediate: Present Perfect & Conditionals', 'Have/has + V3 құрылымы және First/Second Conditional сөйлемдерін сөйлеу тілінде қолдану.', 150, 'speaking')" class="shrink-0 px-5 py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white border border-white text-sm font-semibold transition cursor-pointer">
+                                    Сабақты бастау
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level B2 -->
+                        <div class="relative bg-alashCream rounded-2xl p-5 border border-alashTan/60 shadow-sm">
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-5 w-8 h-8 rounded-full bg-alashNavy text-alashGoldText flex items-center justify-center font-bold text-xs ring-4 ring-alashBeige">
+                                B2
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-alashNavy/70">B2 • Upper-Intermediate (Жоғары орта деңгей)</span>
+                                    <h3 class="text-lg font-bold text-alashNavy">Академиялық эссе, Passive Voice және идиомалар</h3>
+                                    <p class="text-sm text-alashNavy/80">Күрделі мәтіндерді талдау, іскерлік хат алмасу және пікірталастарға еркін қатысу.</p>
+                                </div>
+                                <button onclick="openLessonModal('B2 Upper-Intermediate: Essay Writing & Passive Voice', 'Академиялық жазылым құрылымы мен ырықсыз етістің барлық шақтағы формалары.', 170, 'writing')" class="shrink-0 px-4 py-2 rounded-xl bg-alashBeige hover:bg-alashTan hover:text-white text-alashNavy text-sm font-semibold transition cursor-pointer">
+                                    Сабақты ашу
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level C1 -->
+                        <div class="relative bg-alashCream rounded-2xl p-5 border border-alashTan/60 shadow-sm">
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-5 w-8 h-8 rounded-full bg-alashNavy text-alashGoldText flex items-center justify-center font-bold text-xs ring-4 ring-alashBeige">
+                                C1
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-alashNavy/70">C1 • Advanced (Жоғары деңгей)</span>
+                                    <h3 class="text-lg font-bold text-alashNavy">Инверсия, нюансты лексика және ғылыми мақалалар</h3>
+                                    <p class="text-sm text-alashNavy/80">Mixed Conditionals, Cleft Sentences, жоғары деңгейлі тыңдалым және IELTS 7.5+ дайындық.</p>
+                                </div>
+                                <button onclick="openLessonModal('C1 Advanced: Inversion & Nuanced Vocabulary', 'Көркем және академиялық ағылшын тілінде инверсия (Never have I seen...) құрылымын қолдану.', 200, 'reading')" class="shrink-0 px-4 py-2 rounded-xl bg-alashBeige hover:bg-alashTan hover:text-white text-alashNavy text-sm font-semibold transition cursor-pointer">
+                                    Сабақты ашу
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Level C2 -->
+                        <div class="relative bg-alashCream rounded-2xl p-5 border border-alashTan/60 shadow-sm">
+                            <div class="absolute -left-[33px] sm:-left-[41px] top-5 w-8 h-8 rounded-full bg-alashNavy text-alashGoldText flex items-center justify-center font-bold text-xs ring-4 ring-alashBeige">
+                                C2
+                            </div>
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-alashGold">C2 • Proficiency (Кәсіби / Ана тілі деңгейі)</span>
+                                    <h3 class="text-lg font-bold text-alashNavy">Шешендік өнер, әдеби талдау және синхронды түсіну</h3>
+                                    <p class="text-sm text-alashNavy/80">Кез келген күрделі тақырыпта еркін сөйлеу, сирек идиомалар және стильдік шеберлік.</p>
+                                </div>
+                                <button onclick="openLessonModal('C2 Proficiency: Rhetorical Mastery & Idioms', 'Тіл тасымалдаушылар (Native Speakers) деңгейіндегі стилистика, ирония және күрделі оралымдар.', 250, 'listening')" class="shrink-0 px-4 py-2 rounded-xl bg-alashBeige hover:bg-alashTan hover:text-white text-alashNavy text-sm font-semibold transition cursor-pointer">
+                                    Сабақты ашу
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 3: КУРСТАР (A1 TO C2 COURSES)          -->
+                <!-- ========================================== -->
+                <section id="tab-courses" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-alashCream p-6 rounded-2xl border border-alashTan/40">
+                        <div>
+                            <h1 class="text-2xl font-bold text-alashNavy">Ағылшын тілі курстары (A1 — C2)</h1>
+                            <p class="text-sm text-alashNavy/75 mt-1">Барлық CEFR деңгейлері мен тілдік дағдылар бойынша арнайы курстар.</p>
+                        </div>
+                        <!-- Filter Buttons -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="filterCourses('all', this)" class="course-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-alashNavy text-alashGoldText cursor-pointer">Барлығы</button>
+                            <button onclick="filterCourses('beginner', this)" class="course-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-alashBeige text-alashNavy hover:bg-alashTan hover:text-white cursor-pointer">A1 – A2</button>
+                            <button onclick="filterCourses('intermediate', this)" class="course-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-alashBeige text-alashNavy hover:bg-alashTan hover:text-white cursor-pointer">B1 – B2</button>
+                            <button onclick="filterCourses('advanced', this)" class="course-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-alashBeige text-alashNavy hover:bg-alashTan hover:text-white cursor-pointer">C1 – C2</button>
+                        </div>
+                    </div>
+
+                    <!-- Courses Grid covering A1 to C2 -->
+                    <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Course 1: A1-A2 -->
+                        <div data-category="beginner" class="course-card bg-alashCream rounded-2xl overflow-hidden border border-alashTan/50 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                            <div>
+                                <div class="h-36 bg-alashNavy p-5 flex flex-col justify-between relative overflow-hidden">
+                                    <span class="self-start px-2.5 py-1 rounded bg-alashTan text-white text-xs font-semibold">A1 – A2 • Бастауыш база</span>
+                                    <h3 class="text-lg font-bold text-alashCream relative z-10">Нөлден сенімді сөйлеуге дейін (A1–A2)</h3>
+                                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-alashGoldText/20"></div>
+                                </div>
+                                <div class="p-5 space-y-3">
+                                    <p class="text-sm text-alashNavy/80">Оқу ережелері, негізгі шақтар, күнделікті диалогтар және 1000 ең жиі қолданылатын сөз.</p>
+                                    <div class="flex items-center justify-between text-xs text-alashNavy/70 pt-2 border-t border-alashBeige">
+                                        <span>16 сабақ</span>
+                                        <span>Прогресс: 90%</span>
+                                    </div>
+                                    <div class="w-full bg-alashBeige rounded-full h-2">
+                                        <div class="bg-alashGold h-2 rounded-full" style="width: 90%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5">
+                                <button onclick="openLessonModal('A1–A2 Негізгі курс: Күнделікті тіркестер', 'Саяхат, дүкен, мейрамхана және танысу кезінде қолданылатын дайын сөйлем үлгілері.', 130, 'vocabulary')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                    Сабаққа кіру
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Course 2: B1-B2 -->
+                        <div data-category="intermediate" class="course-card bg-alashCream rounded-2xl overflow-hidden border border-alashTan/50 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                            <div>
+                                <div class="h-36 bg-alashNavyLight p-5 flex flex-col justify-between relative overflow-hidden">
+                                    <span class="self-start px-2.5 py-1 rounded bg-alashGold text-white text-xs font-semibold">B1 – B2 • Орта деңгей</span>
+                                    <h3 class="text-lg font-bold text-alashCream relative z-10">Еркін сөйлеу және грамматика (B1–B2)</h3>
+                                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-alashGoldText/20"></div>
+                                </div>
+                                <div class="p-5 space-y-3">
+                                    <p class="text-sm text-alashNavy/80">Барлық 12 шақ, Phrasal Verbs, подкаст тыңдау және академиялық эссе жазу дағдылары.</p>
+                                    <div class="flex items-center justify-between text-xs text-alashNavy/70 pt-2 border-t border-alashBeige">
+                                        <span>20 сабақ</span>
+                                        <span>Прогресс: 65%</span>
+                                    </div>
+                                    <div class="w-full bg-alashBeige rounded-full h-2">
+                                        <div class="bg-alashNavy h-2 rounded-full" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5">
+                                <button onclick="openLessonModal('B1–B2 Курс: Fluency & Grammar Mastery', 'Күрделі сөйлемдер құрау, өз көзқарасын дәлелдеу және ауызекі сөйлеу жылдамдығын арттыру.', 160, 'speaking')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                    Сабаққа кіру
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Course 3: C1-C2 -->
+                        <div data-category="advanced" class="course-card bg-alashCream rounded-2xl overflow-hidden border border-alashTan/50 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                            <div>
+                                <div class="h-36 bg-alashNavy p-5 flex flex-col justify-between relative overflow-hidden">
+                                    <span class="self-start px-2.5 py-1 rounded bg-alashTan text-white text-xs font-semibold">C1 – C2 • Кәсіби деңгей</span>
+                                    <h3 class="text-lg font-bold text-alashCream relative z-10">Advanced & Proficiency шеберлігі (C1–C2)</h3>
+                                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-alashGoldText/20"></div>
+                                </div>
+                                <div class="p-5 space-y-3">
+                                    <p class="text-sm text-alashNavy/80">Күрделі стилистика, инверсия, сирек идиомалар, ғылыми мәтіндерді оқу және кәсіби сұхбат.</p>
+                                    <div class="flex items-center justify-between text-xs text-alashNavy/70 pt-2 border-t border-alashBeige">
+                                        <span>18 сабақ</span>
+                                        <span>Прогресс: 35%</span>
+                                    </div>
+                                    <div class="w-full bg-alashBeige rounded-full h-2">
+                                        <div class="bg-alashGold h-2 rounded-full" style="width: 35%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5">
+                                <button onclick="openLessonModal('C1–C2 Курс: Advanced Stylistics & Comprehension', 'Жоғары академиялық деңгейдегі лексика, нюансты мағыналар және түпнұсқа дәрістерді талдау.', 220, 'reading')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                    Сабаққа кіру
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 4: ТЕСТТЕР (A1 TO C2 INTERACTIVE TESTS)-->
+                <!-- ========================================== -->
+                <section id="tab-tests" class="tab-content hidden space-y-6">
+                    <!-- Tests Header -->
+                    <div class="bg-alashCream rounded-2xl p-6 border border-alashTan/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-alashNavy">Ағылшын тілі тесттері (A1 — C2)</h1>
+                            <p class="text-sm text-alashNavy/75 mt-1">Тест тапсыру арқылы біліміңізді тексеріңіз. Әрбір тест нәтижесі «Статистика» бөліміндегі алтыбұрышты диаграмманы автоматты түрде жаңартады.</p>
+                        </div>
+                        <div class="px-4 py-2 rounded-xl bg-alashNavy text-alashGoldText text-xs font-semibold shrink-0">
+                            Тапсырылған тесттер: <span id="completedTestsCount" class="text-white font-bold ml-1">3</span>
+                        </div>
+                    </div>
+
+                    <!-- Test Selection Grid (Hidden when taking a test) -->
+                    <div id="testSelectionView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- A1 Test -->
+                        <div class="bg-alashCream rounded-2xl p-5 border border-alashTan/50 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-lg bg-alashNavy text-alashGoldText text-xs font-bold">A1 • Beginner</span>
+                                    <span class="text-xs text-alashNavy/60">6 сұрақ • +150 XP</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-alashNavy">A1 Бастауыш деңгей тесті</h3>
+                                <p class="text-xs text-alashNavy/80 leading-relaxed">To be етістігі, қарапайым сөздер, сұрақ қою және базалық оқылым дағдыларын тексеру.</p>
+                            </div>
+                            <button onclick="startTest('A1')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                Тестті бастау
+                            </button>
+                        </div>
+
+                        <!-- A2 Test -->
+                        <div class="bg-alashCream rounded-2xl p-5 border border-alashTan/50 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-lg bg-alashNavy text-alashGoldText text-xs font-bold">A2 • Elementary</span>
+                                    <span class="text-xs text-alashNavy/60">6 сұрақ • +180 XP</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-alashNavy">A2 Қарапайым деңгей тесті</h3>
+                                <p class="text-xs text-alashNavy/80 leading-relaxed">Past Simple, салыстырмалы сын есімдер, күнделікті диалогтар және саяхат лексикасы.</p>
+                            </div>
+                            <button onclick="startTest('A2')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                Тестті бастау
+                            </button>
+                        </div>
+
+                        <!-- B1 Test -->
+                        <div class="bg-alashCream rounded-2xl p-5 border border-alashTan/50 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-lg bg-alashNavy text-alashGoldText text-xs font-bold">B1 • Intermediate</span>
+                                    <span class="text-xs text-alashNavy/60">6 сұрақ • +220 XP</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-alashNavy">B1 Орта деңгей тесті</h3>
+                                <p class="text-xs text-alashNavy/80 leading-relaxed">Present Perfect, First Conditional, сөздік қор және сөйлеу тіліндегі тіркестер.</p>
+                            </div>
+                            <button onclick="startTest('B1')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                Тестті бастау
+                            </button>
+                        </div>
+
+                        <!-- B2 Test -->
+                        <div class="bg-alashCream rounded-2xl p-5 border border-alashTan/50 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-lg bg-alashNavy text-alashGoldText text-xs font-bold">B2 • Upper-Intermediate</span>
+                                    <span class="text-xs text-alashNavy/60">6 сұрақ • +260 XP</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-alashNavy">B2 Жоғары орта деңгей тесті</h3>
+                                <p class="text-xs text-alashNavy/80 leading-relaxed">Passive Voice, Phrasal Verbs, академиялық жазылым және мәтін мағынасын талдау.</p>
+                            </div>
+                            <button onclick="startTest('B2')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                Тестті бастау
+                            </button>
+                        </div>
+
+                        <!-- C1 Test -->
+                        <div class="bg-alashCream rounded-2xl p-5 border border-alashTan/50 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-lg bg-alashNavy text-alashGoldText text-xs font-bold">C1 • Advanced</span>
+                                    <span class="text-xs text-alashNavy/60">6 сұрақ • +300 XP</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-alashNavy">C1 Жоғары деңгей тесті</h3>
+                                <p class="text-xs text-alashNavy/80 leading-relaxed">Инверсия, Mixed Conditionals, күрделі синонимдер және академиялық стиль.</p>
+                            </div>
+                            <button onclick="startTest('C1')" class="w-full py-2.5 rounded-xl bg-alashTan hover:bg-alashGold text-white font-semibold text-sm transition cursor-pointer">
+                                Тестті бастау
+                            </button>
+                        </div>
+
+                        <!-- C2 Test -->
+                        <div class="bg-alashCream rounded-2xl p-5 border border-alashTan/50 shadow-sm flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-lg bg-alashGold text-white text-xs font-bold">C2 • Proficiency</span>
+                                    <span class="text-xs text-alashNavy/60">6 сұрақ • +350 XP</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-alashNavy">C2 Кәсіби деңгей тесті</h3>
+                                <p class="text-xs text-alashNavy/80 leading-relaxed">Сирек кездесетін идиомалар, нюансты лексика, күрделі синтаксис және шешендік оралымдар.</p>
+                            </div>
+                            <button onclick="startTest('C2')" class="w-full py-2.5 rounded-xl bg-alashNavy hover:bg-alashNavyLight text-alashGoldText font-semibold text-sm transition cursor-pointer">
+                                Тестті бастау
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Active Quiz Runner View (Shown when a test is started) -->
+                    <div id="activeTestRunner" class="hidden bg-alashCream rounded-2xl p-6 sm:p-8 border-2 border-alashTan shadow-md space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-alashBeige pb-4">
+                            <div>
+                                <span id="quizLevelTag" class="px-3 py-1 rounded-lg bg-alashNavy text-alashGoldText text-xs font-bold">B1 • Intermediate</span>
+                                <h2 id="quizTitle" class="text-xl font-bold text-alashNavy mt-2">B1 Орта деңгей тесті</h2>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span id="quizProgressText" class="text-sm font-bold text-alashNavy">1 / 6 сұрақ</span>
+                                <button onclick="cancelTest()" class="px-3.5 py-1.5 rounded-lg bg-alashBeige hover:bg-gray-300 text-alashNavy text-xs font-semibold cursor-pointer">
+                                    Шығу ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-alashBeige rounded-full h-2.5 overflow-hidden">
+                            <div id="quizProgressBar" class="bg-alashGold h-2.5 rounded-full transition-all duration-300" style="width: 16.6%"></div>
+                        </div>
+
+                        <!-- Question Area -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-2">
+                                <span id="quizSkillBadge" class="px-2.5 py-0.5 rounded bg-alashTan/30 text-alashNavy text-xs font-semibold">Дағды: Grammar</span>
+                            </div>
+                            <p id="quizQuestionText" class="text-base sm:text-lg font-bold text-alashNavy leading-relaxed">
+                                Сұрақ мәтіні осында шығады...
+                            </p>
+
+                            <!-- Options List -->
+                            <div id="quizOptionsContainer" class="grid grid-cols-1 gap-3 pt-2">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Next / Finish Button -->
+                        <div class="flex justify-end pt-4 border-t border-alashBeige">
+                            <button id="quizNextBtn" onclick="nextQuizQuestion()" disabled class="px-6 py-2.5 rounded-xl bg-alashNavy disabled:opacity-40 text-alashGoldText font-semibold text-sm transition cursor-pointer">
+                                Келесі сұрақ →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Result Summary Card (Shown right after completing a test) -->
+                    <div id="testResultSummary" class="hidden bg-alashCream rounded-2xl p-6 sm:p-8 border-2 border-alashGold shadow-md space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-alashBeige pb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-alashGold">Тест сәтті аяқталды!</span>
+                                <h2 id="resultTestTitle" class="text-2xl font-bold text-alashNavy mt-1">Нәтиже: 5 / 6 дұрыс жауап</h2>
+                            </div>
+                            <div id="resultXpBadge" class="px-4 py-2 rounded-xl bg-alashNavy text-alashGoldText font-bold text-sm self-start">
+                                +220 XP жиналды
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-alashNavy/85 leading-relaxed">
+                            Сіздің жауаптарыңыз талданып, <strong>«Статистика»</strong> бөліміндегі алтыбұрышты диаграмма көрсеткіштері жаңартылды. Дұрыс жауап берілген дағдылар нығайып, қате кеткен дағдылар әлсіз тұс ретінде белгіленді.
+                        </p>
+
+                        <div id="resultSkillBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <!-- Rendered dynamically -->
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="switchTab('stats')" class="px-5 py-2.5 rounded-xl bg-alashNavy hover:bg-alashNavyLight text-alashGoldText text-sm font-semibold transition cursor-pointer">
+                                Статистиканы (Алтыбұрышты) көру →
+                            </button>
+                            <button onclick="resetTestView()" class="px-5 py-2.5 rounded-xl bg-alashBeige hover:bg-alashTan hover:text-white text-alashNavy text-sm font-semibold transition cursor-pointer">
+                                Басқа тест таңдау
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 5: СТАТИСТИКА (AUTO HEXAGON RADAR)     -->
+                <!-- ========================================== -->
+                <section id="tab-stats" class="tab-content hidden space-y-6">
+                    <!-- Section Header -->
+                    <div class="bg-alashCream rounded-2xl p-6 border border-alashTan/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-alashNavy">Тілдік дағдылар статистикасы</h1>
+                            <p class="text-sm text-alashNavy/75 mt-1">Алтыбұрышты диаграмма орындалған сабақтар мен тапсырылған тесттер нәтижесі бойынша автоматты түрде құралады.</p>
+                        </div>
+                        <div class="px-4 py-2 rounded-xl bg-alashNavy text-alashGoldText text-xs font-semibold shrink-0">
+                            Жалпы орташа көрсеткіш: <span id="avgSkillScore" class="text-white text-sm font-bold ml-1">72%</span>
+                        </div>
+                    </div>
+
+                    <!-- Main Hexagon Radar & Analysis Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left 7 Cols: Automatic SVG Hexagon Radar Chart -->
+                        <div class="lg:col-span-7 bg-alashCream rounded-2xl p-6 border border-alashTan/50 shadow-sm flex flex-col items-center justify-between">
+                            <div class="w-full flex items-center justify-between mb-2">
+                                <h2 class="text-lg font-bold text-alashNavy">Дағдылар алтыбұрышы (Skill Hexagon)</h2>
+                                <span class="text-xs text-alashNavy/60">Шкала: 0% — 100%</span>
+                            </div>
+
+                            <!-- Responsive SVG Radar Chart -->
+                            <div class="w-full max-w-[460px] aspect-square flex items-center justify-center relative my-2">
+                                <svg id="skillHexagonSvg" viewBox="0 0 460 460" class="w-full h-full overflow-visible select-none">
+                                    <!-- Background Concentric Hexagons (20%, 40%, 60%, 80%, 100%) -->
+                                    <g id="hexGridGroup"></g>
+                                    <!-- Axis Lines from Center to 6 Vertices -->
+                                    <g id="hexAxesGroup"></g>
+                                    <!-- Filled Student Skill Polygon -->
+                                    <polygon id="studentSkillPolygon" points="" fill="rgba(203, 179, 137, 0.45)" stroke="#021833" stroke-width="3" stroke-linejoin="round" class="transition-all duration-500 ease-out"/>
+                                    <!-- Interactive Vertex Points -->
+                                    <g id="hexPointsGroup"></g>
+                                    <!-- 6 Skill Labels & Percentages -->
+                                    <g id="hexLabelsGroup"></g>
+                                </svg>
+                            </div>
+
+                            <!-- Legend -->
+                            <div class="w-full pt-3 border-t border-alashBeige flex flex-wrap items-center justify-center gap-6 text-xs text-alashNavy">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-alashTan/60 border-2 border-alashNavy inline-block"></span>
+                                    <span>Сіздің нақты көрсеткішіңіз</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+                                    <span>Ең мықты тұсы</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span>
+                                    <span>Әлсіз тұсы (көңіл бөлу қажет)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right 5 Cols: Strength / Weakness Analysis & Read-Only Breakdown -->
+                        <div class="lg:col-span-5 space-y-6">
+                            
+                            <!-- Automatic Strength & Weakness Insights -->
+                            <div class="bg-alashCream rounded-2xl p-6 border border-alashTan/50 shadow-sm space-y-4">
+                                <h2 class="text-lg font-bold text-alashNavy">Автоматты талдау және ұсыныстар</h2>
+
+                                <!-- Strongest Skill Card -->
+                                <div class="p-4 rounded-xl bg-emerald-950/5 border border-emerald-700/30 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                                            <span>▲</span> Ең мықты тұсыңыз
+                                        </span>
+                                        <span id="strongestSkillBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-bold">
+                                            Vocabulary • 88%
+                                        </span>
+                                    </div>
+                                    <p id="strongestSkillDesc" class="text-xs text-alashNavy/85 leading-relaxed">
+                                        Сіздің сөздік қорыңыз өте жақсы дамыған! Жаңа сөздерді контекст арқылы тез меңгересіз.
+                                    </p>
+                                </div>
+
+                                <!-- Weakest Skill Card -->
+                                <div class="p-4 rounded-xl bg-rose-950/5 border border-rose-700/30 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-rose-800 flex items-center gap-1.5">
+                                            <span>▼</span> Дамытуды қажет ететін тұсы
+                                        </span>
+                                        <span id="weakestSkillBadge" class="px-2.5 py-0.5 rounded-full bg-rose-700 text-white text-xs font-bold">
+                                            Speaking • 52%
+                                        </span>
+                                    </div>
+                                    <p id="weakestSkillDesc" class="text-xs text-alashNavy/85 leading-relaxed">
+                                        Ауызша сөйлеу тәжірибесін арттыру ұсынылады. Күн сайын 10 минут дауыстап оқып, диалогтарды қайталаңыз.
+                                    </p>
+                                    <button onclick="switchTab('tests')" class="mt-2 w-full py-2 rounded-lg bg-alashNavy hover:bg-alashNavyLight text-alashGoldText text-xs font-semibold transition cursor-pointer">
+                                        Тест тапсырып дағдыны тексеру →
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Read-Only 6-Skill Progress Bars (Updated automatically by lessons & tests) -->
+                            <div class="bg-alashCream rounded-2xl p-6 border border-alashTan/50 shadow-sm space-y-3.5">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-sm font-bold text-alashNavy">6 дағды бойынша жинақталған нәтиже</h3>
+                                    <span class="text-[11px] text-alashNavy/60">Тест және сабақ бойынша</span>
+                                </div>
+
+                                <div id="skillBarsContainer" class="space-y-3">
+                                    <!-- Dynamically rendered read-only progress bars by JS -->
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- STUDENT PROFILE EDIT MODAL (FULL NAME ONLY)-->
+    <!-- ========================================== -->
+    <div id="profileModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-alashCream rounded-2xl max-w-md w-full p-6 border-2 border-alashTan shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-alashBeige pb-3">
+                <h3 class="text-lg font-bold text-alashNavy">Оқушы профилі</h3>
+                <button onclick="closeProfileModal()" class="text-alashNavy/60 hover:text-alashNavy text-xl font-bold cursor-pointer">×</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-alashNavy mb-1">Аты-жөніңіз</label>
+                    <input id="inputStudentName" type="text" value="Оқушы аты" placeholder="Мысалы: Арман Серікұлы" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-alashTan focus:outline-none focus:ring-2 focus:ring-alashNavy text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-alashBeige text-alashNavy text-sm font-medium hover:bg-gray-300 transition cursor-pointer">Бас тарту</button>
+                <button onclick="saveProfile()" class="px-5 py-2 rounded-xl bg-alashNavy text-alashGoldText text-sm font-semibold hover:bg-alashNavyLight transition cursor-pointer">Сақтау</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- INTERACTIVE LESSON PREVIEW MODAL           -->
+    <!-- ========================================== -->
+    <div id="lessonModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-alashCream rounded-2xl max-w-lg w-full overflow-hidden border-2 border-alashTan shadow-2xl">
+            <div class="bg-alashNavy p-5 text-white flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-alashGoldText">ALASH English Сабағы</span>
+                <button onclick="closeLessonModal()" class="text-white/70 hover:text-white text-xl font-bold cursor-pointer">×</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <h3 id="lessonModalTitle" class="text-xl font-bold text-alashNavy">Сабақ тақырыбы</h3>
+                <p id="lessonModalDesc" class="text-sm text-alashNavy/85 leading-relaxed">Сабақ сипаттамасы</p>
+                
+                <div class="p-4 rounded-xl bg-alashBeige/70 border border-alashTan/40 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-alashNavy">Сабақты аяқтау сыйақысы:</span>
+                    <span id="lessonModalPoints" class="px-3 py-1 rounded-full bg-alashGold text-white text-xs font-bold">+150 XP</span>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button onclick="closeLessonModal()" class="px-4 py-2 rounded-xl bg-alashBeige text-alashNavy text-sm font-medium cursor-pointer">Жабу</button>
+                    <button onclick="completeLesson()" class="px-5 py-2 rounded-xl bg-alashTan hover:bg-alashGold text-white text-sm font-semibold transition cursor-pointer">Сабақты аяқтау ✓</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast (Replacing alert) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-alashNavy text-alashCream px-5 py-3.5 rounded-xl border border-alashGoldText shadow-xl flex items-center gap-3">
+        <span class="text-alashGoldText text-lg">★</span>
+        <span id="toastMessage" class="text-sm font-medium">Хабарлама</span>
+    </div>
+
+    <script>
+        // Application State
+        let currentPoints = 1450;
+        let completedLessons = 14;
+        let completedTestsCount = 3;
+        let wordsLearned = 420;
+        const totalLessons = 24;
+        let pendingLessonPoints = 0;
+        let pendingLessonSkill = 'grammar';
+
+        // 6 Core English Skills Data for Hexagon Radar Chart (Automatically updated by lessons & tests)
+        const englishSkills = [
+            {
+                key: 'grammar',
+                en: 'Grammar',
+                kk: 'Грамматика',
+                score: 82,
+                strongAdvice: 'Шақтар мен сөйлем құрылымын өте жақсы меңгергенсіз. Күрделі құрмалас сөйлемдерді еркін қолданасыз.',
+                weakAdvice: 'Грамматикалық құрылымдарды күшейту үшін шартты сөйлемдер (Conditionals) мен ырықсыз етіс (Passive Voice) жаттығуларын орындаңыз.'
+            },
+            {
+                key: 'vocabulary',
+                en: 'Vocabulary',
+                kk: 'Сөздік қор',
+                score: 88,
+                strongAdvice: 'Сөздік қорыңыз өте бай! Жаңа ағылшын сөздері мен тіркестерді тез жаттап, орнымен қолдана аласыз.',
+                weakAdvice: 'Күн сайын кемінде 10 жаңа сөз бен фразалық етістіктерді (Phrasal Verbs) сөйлем ішінде жаттаңыз.'
+            },
+            {
+                key: 'listening',
+                en: 'Listening',
+                kk: 'Тыңдалым',
+                score: 64,
+                strongAdvice: 'Ағылшын тіліндегі аудио мен сұхбаттарды түсіну қабілетіңіз жоғары деңгейде.',
+                weakAdvice: 'Ағылшын тіліндегі подкасттар мен қысқа бейнелерді субтитрсіз тыңдап, естіген сөздерді қайталаңыз.'
+            },
+            {
+                key: 'speaking',
+                en: 'Speaking',
+                kk: 'Айтылым',
+                score: 52,
+                strongAdvice: 'Ойыңызды ағылшын тілінде еркін әрі анық жеткізе аласыз, айтылым екпіні жақсы қалыптасқан.',
+                weakAdvice: 'Ауызша сөйлеу тәжірибесін арттыру қажет. Күн сайын 10 минут дауыстап оқып, дайын диалогтарды қайталап жаттығыңыз.'
+            },
+            {
+                key: 'reading',
+                en: 'Reading',
+                kk: 'Оқылым',
+                score: 79,
+                strongAdvice: 'Мәтіндердің негізгі ойын тез түсініп, бейтаныс сөздердің мағынасын контексттен оңай табасыз.',
+                weakAdvice: 'Деңгейіңізге сай ағылшын тіліндегі шағын әңгімелер мен жаңалықтарды күн сайын оқып дағдыланыңыз.'
+            },
+            {
+                key: 'writing',
+                en: 'Writing',
+                kk: 'Жазылым',
+                score: 68,
+                strongAdvice: 'Ойыңызды жазбаша түрде жүйелі, орфографиялық қатесіз әрі академиялық стильде жеткізе аласыз.',
+                weakAdvice: 'Күн сайын ағылшын тілінде 4–5 сөйлемнен тұратын шағын ойтолғау немесе күнделік жазып машықтаныңыз.'
+            }
+        ];
+
+        // Comprehensive Question Bank for A1 to C2 Tests (6 questions per level, 1 per skill)
+        const testBank = {
+            A1: {
+                title: 'A1 • Beginner деңгей тесті',
+                xp: 150,
+                questions: [
+                    { skill: 'grammar', q: 'She ___ a student from Almaty.', options: ['am', 'is', 'are', 'be'], answer: 1 },
+                    { skill: 'vocabulary', q: 'Қай сөз «Кітапхана» деген мағынаны білдіреді?', options: ['Hospital', 'Library', 'Kitchen', 'Airport'], answer: 1 },
+                    { skill: 'listening', q: 'Аудио диалогта: "How old are you?" сұрағына дұрыс жауап қайсы?', options: ['I am fine, thanks.', 'I am 18 years old.', 'I live in Astana.', 'My name is Ali.'], answer: 1 },
+                    { skill: 'speaking', q: 'Дүкенде сыпайы түрде су сұрау үшін қалай айтамыз?', options: ['Give me water now.', 'Can I have some water, please?', 'Where water is?', 'I want water you.'], answer: 1 },
+                    { skill: 'reading', q: 'Мәтін: "Tom has a black cat. Its name is Max." Мысықтың түсі қандай?', options: ['Ақ (White)', 'Қара (Black)', 'Сұр (Grey)', 'Қоңыр (Brown)'], answer: 1 },
+                    { skill: 'writing', q: 'Дұрыс жазылған сөйлемді таңдаңыз:', options: ['They lives in London.', 'They live in London.', 'They living in London.', 'They is live in London.'], answer: 1 }
+                ]
+            },
+            A2: {
+                title: 'A2 • Elementary деңгей тесті',
+                xp: 180,
+                questions: [
+                    { skill: 'grammar', q: 'Yesterday we ___ to the mountains with our friends.', options: ['go', 'went', 'gone', 'going'], answer: 1 },
+                    { skill: 'vocabulary', q: '«Delicious» сөзінің мағынасы қандай?', options: ['Өте дәмді', 'Қымбат', 'Суық', 'Қиын'], answer: 0 },
+                    { skill: 'listening', q: 'Әуежайда: "Your flight is delayed by one hour" нені білдіреді?', options: ['Ұшақ 1 сағатқа кешігеді', 'Ұшақ ұшып кетті', 'Билет тегін', 'Тіркеу аяқталды'], answer: 0 },
+                    { skill: 'speaking', q: 'Біреуге жол көрсету үшін қай тіркесті қолданамыз?', options: ['Go straight and turn left.', 'I am hungry today.', 'What time is it?', 'See you tomorrow.'], answer: 0 },
+                    { skill: 'reading', q: 'Мәтін: "Sarah usually drinks tea, but this morning she drank coffee." Сара бүгін таңертең не ішті?', options: ['Шай', 'Кофе', 'Шырын', 'Сүт'], answer: 1 },
+                    { skill: 'writing', q: 'Салыстырмалы шырайы дұрыс жазылған сөз:', options: ['More big', 'Bigger', 'Biger', 'Biggest than'], answer: 1 }
+                ]
+            },
+            B1: {
+                title: 'B1 • Intermediate деңгей тесті',
+                xp: 220,
+                questions: [
+                    { skill: 'grammar', q: 'I ___ in this company since 2022.', options: ['work', 'worked', 'have worked', 'am working'], answer: 2 },
+                    { skill: 'vocabulary', q: '«Give up» фразалық етістігінің мағынасы:', options: ['Бас тарту / тастау', 'Жалғастыру', 'Көмектесу', 'Сатып алу'], answer: 0 },
+                    { skill: 'listening', q: 'Сұхбатта: "I couldn’t agree more" деген тіркес нені білдіреді?', options: ['Мен мүлдем келіспеймін', 'Толықтай келісемін', 'Маған бәрібір', 'Қайталап жіберіңізші'], answer: 1 },
+                    { skill: 'speaking', q: 'Өз ойыңызды сыпайы жеткізудің ең табиғи жолы:', options: ['You are wrong.', 'From my point of view, this idea works well.', 'Listen to me only.', 'No way!'], answer: 1 },
+                    { skill: 'reading', q: 'Мәтін: "Although it was raining heavily, the match continued." Ауа райына қарамастан не болды?', options: ['Ойын тоқтатылды', 'Ойын жалғасты', 'Күн ашылды', 'Көрермендер кетіп қалды'], answer: 1 },
+                    { skill: 'writing', q: 'Шартты сөйлемді дұрыс аяқтаңыз: "If it rains tomorrow, we ___ at home."', options: ['stayed', 'will stay', 'would stay', 'staying'], answer: 1 }
+                ]
+            },
+            B2: {
+                title: 'B2 • Upper-Intermediate деңгей тесті',
+                xp: 260,
+                questions: [
+                    { skill: 'grammar', q: 'The new bridge ___ by the end of next year.', options: ['will complete', 'will have been completed', 'completes', 'is completing'], answer: 1 },
+                    { skill: 'vocabulary', q: '«Inevitable» сөзінің синонимі қайсы?', options: ['Avoidable', 'Unavoidable', 'Temporary', 'Uncertain'], answer: 1 },
+                    { skill: 'listening', q: 'Дәрісте: "To cut a long story short" тіркесі қандай мақсатта айтылады?', options: ['Әңгімені ұзарту үшін', 'Қысқасын айтқанда / түйіндеу үшін', 'Сұрақ қою үшін', 'Кешірім сұрау үшін'], answer: 1 },
+                    { skill: 'speaking', q: 'Пікірталаста қарсы аргумент келтіру тіркесі:', options: ['On the other hand, we must consider the costs.', 'That is completely true.', 'I have nothing to say.', 'Let us finish now.'], answer: 0 },
+                    { skill: 'reading', q: 'Мәтін: "Remote work has boosted productivity, yet some employees report feeling isolated." Мәтіннің негізгі ойы:', options: ['Қашықтан жұмыстың тиімді де, қиын да тұстары бар', 'Барлық қызметкер кеңсеге оралды', 'Өнімділік төмендеді', 'Ешкім үйде жұмыс істемейді'], answer: 0 },
+                    { skill: 'writing', q: 'Академиялық эсседе себеп-салдарды байланыстыратын сөз:', options: ['Consequently', 'Meanwhile', 'Besides', 'Whereas'], answer: 0 }
+                ]
+            },
+            C1: {
+                title: 'C1 • Advanced деңгей тесті',
+                xp: 300,
+                questions: [
+                    { skill: 'grammar', q: 'Hardly ___ the presentation when the fire alarm went off.', options: ['he had started', 'had he started', 'he started', 'has he started'], answer: 1 },
+                    { skill: 'vocabulary', q: '«Ubiquitous» сөзі қай контексте дұрыс қолданылады?', options: ['Smartphones have become ubiquitous in modern society.', 'This rare flower is ubiquitous in only one cave.', 'He felt ubiquitous after running.', 'The soup tasted very ubiquitous.'], answer: 0 },
+                    { skill: 'listening', q: 'Академиялық баяндамада: "The findings are far from conclusive" нені білдіреді?', options: ['Нәтижелер түпкілікті емес / әлі де зерттеуді қажет етеді', 'Зерттеу толық аяқталды', 'Барлық деректер қате', 'Қорытынды өте анық'], answer: 0 },
+                    { skill: 'speaking', q: 'Жоғары деңгейлі іскерлік келіссөзде ымыраға келу тіркесі:', options: ['We might be able to meet you halfway on this.', 'Take it or leave it.', 'I don’t care about your terms.', 'This is impossible.'], answer: 0 },
+                    { skill: 'reading', q: 'Мәтін: "The author’s tone is subtly skeptical rather than overtly critical." Автордың көзқарасы қандай?', options: ['Ашық түрде қатты сынайды', 'Астарлы түрде күмәнмен қарайды', 'Толық қолдайды', 'Мүлдем бейтарап'], answer: 1 },
+                    { skill: 'writing', q: 'Mixed Conditional құрылымы дұрыс жазылған сөйлем:', options: ['If I had studied medicine, I would be a doctor now.', 'If I studied medicine, I will be a doctor.', 'If I have studied medicine, I would be a doctor.', 'If I study medicine, I would have been a doctor.'], answer: 0 }
+                ]
+            },
+            C2: {
+                title: 'C2 • Proficiency деңгей тесті',
+                xp: 350,
+                questions: [
+                    { skill: 'grammar', q: 'Were it not ___ his timely intervention, the negotiations would have collapsed.', options: ['to', 'for', 'with', 'by'], answer: 1 },
+                    { skill: 'vocabulary', q: '«Ephemeral» сөзінің дәл мағынасы:', options: ['Өткінші, өте қысқа мерзімді', 'Мәңгілік, өзгермейтін', 'Құпия, жасырын', 'Күрделі, шиеленіскен'], answer: 0 },
+                    { skill: 'listening', q: 'Түпнұсқа сұхбатта: "He was damning the project with faint praise" идиомасы нені білдіреді?', options: ['Жобаны шын жүректен мақтады', 'Сырттай мақтаған болып, іс жүзінде сынады', 'Жобаға қаржы бөлді', 'Жобаны мүлдем байқамады'], answer: 1 },
+                    { skill: 'speaking', q: 'Шешендік сөзде ойды әсерлі түйіндеу оралымы:', options: ['It is not merely a matter of convenience, but a fundamental necessity.', 'So, that is all I wanted to say.', 'Anyway, let’s move on.', 'It is very important thing.'], answer: 0 },
+                    { skill: 'reading', q: 'Мәтін: "The treatise is lauded for its erudition, though detractors cite its arcane prose." Сыншылар нені атап өтті?', options: ['Мәтіннің тым күрделі әрі түсініксіз стилін', 'Автордың білімсіздігін', 'Кітаптың тым қысқа екенін', 'Тақырыптың қарапайымдылығын'], answer: 0 },
+                    { skill: 'writing', q: 'Стилистикалық тұрғыдан ең мінсіз C2 сөйлемі:', options: ['Seldom does one encounter a work of such breathtaking intellectual rigor.', 'Rarely you can see a work with very good thinking.', 'It is very rare to find a work that is so smart.', 'One seldom encounters a work with big rigor.'], answer: 0 }
+                ]
+            }
+        };
+
+        // Quiz State
+        let activeTestLevel = null;
+        let currentQuestionIndex = 0;
+        let selectedOptionIndex = null;
+        let quizAnswers = [];
+
+        const tabTitles = {
+            home: 'Басты бет',
+            path: 'Оқу жолы',
+            courses: 'Курстар',
+            tests: 'Тесттер',
+            stats: 'Статистика'
+        };
+
+        // Switch Tabs smoothly
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            document.querySelectorAll('.nav-pill-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const targetSection = document.getElementById('tab-' + tabId);
+            const targetBtn = document.getElementById('nav-' + tabId);
+            
+            if (targetSection) targetSection.classList.remove('hidden');
+            if (targetBtn) targetBtn.classList.add('active');
+
+            document.getElementById('headerPageTitle').textContent = tabTitles[tabId] || 'Басты бет';
+
+            if (tabId === 'stats') {
+                renderHexagonChart();
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+        }
+
+        // Toggle Mobile Sidebar
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // Filter Courses by CEFR Group
+        function filterCourses(category, btnElement) {
+            document.querySelectorAll('.course-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-alashNavy', 'text-alashGoldText');
+                btn.classList.add('bg-alashBeige', 'text-alashNavy');
+            });
+            btnElement.classList.remove('bg-alashBeige', 'text-alashNavy');
+            btnElement.classList.add('bg-alashNavy', 'text-alashGoldText');
+
+            document.querySelectorAll('.course-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Student Profile Modal Controls (Full Name ONLY)
+        function openProfileModal() {
+            const modal = document.getElementById('profileModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProfileModal() {
+            const modal = document.getElementById('profileModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveProfile() {
+            const nameInput = document.getElementById('inputStudentName').value.trim();
+            const finalName = nameInput || 'Оқушы аты';
+
+            document.getElementById('headerStudentName').textContent = finalName;
+            document.getElementById('welcomeStudentName').textContent = finalName;
+
+            const iconEl = document.getElementById('defaultUserIcon');
+            const initialsEl = document.getElementById('userInitials');
+            if (finalName !== 'Оқушы аты') {
+                const parts = finalName.split(' ');
+                const initials = parts.length > 1 
+                    ? (parts[0][0] + parts[1][0]).toUpperCase() 
+                    : finalName.slice(0, 2).toUpperCase();
+                initialsEl.textContent = initials;
+                initialsEl.classList.remove('hidden');
+                iconEl.classList.add('hidden');
+            } else {
+                initialsEl.classList.add('hidden');
+                iconEl.classList.remove('hidden');
+            }
+
+            closeProfileModal();
+            showToast('Аты-жөніңіз сәтті сақталды!');
+        }
+
+        // Lesson Modal Controls
+        function openLessonModal(title, desc, xp, skillKey = 'grammar') {
+            document.getElementById('lessonModalTitle').textContent = title;
+            document.getElementById('lessonModalDesc').textContent = desc;
+            document.getElementById('lessonModalPoints').textContent = `+${xp} XP`;
+            pendingLessonPoints = xp;
+            pendingLessonSkill = skillKey;
+
+            const modal = document.getElementById('lessonModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLessonModal() {
+            const modal = document.getElementById('lessonModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function completeLesson() {
+            currentPoints += pendingLessonPoints;
+            wordsLearned += 12;
+            if (completedLessons < totalLessons) {
+                completedLessons += 1;
+            }
+
+            const skillObj = englishSkills.find(s => s.key === pendingLessonSkill);
+            if (skillObj && skillObj.score < 100) {
+                skillObj.score = Math.min(100, skillObj.score + 4);
+            }
+
+            document.getElementById('statPoints').textContent = currentPoints.toLocaleString('ru-RU') + ' XP';
+            document.getElementById('statCompletedLessons').textContent = `${completedLessons} / ${totalLessons}`;
+            document.getElementById('statWordsLearned').textContent = `${wordsLearned} сөз`;
+
+            renderHexagonChart();
+            closeLessonModal();
+            showToast(`Сабақ аяқталды! +${pendingLessonPoints} XP және ${skillObj ? skillObj.en : ''} дағдысы өсті!`);
+        }
+
+        // ==========================================
+        // INTERACTIVE TEST ENGINE (A1 TO C2)
+        // ==========================================
+        function startTest(level) {
+            activeTestLevel = level;
+            currentQuestionIndex = 0;
+            selectedOptionIndex = null;
+            quizAnswers = [];
+
+            const testData = testBank[level];
+            document.getElementById('quizLevelTag').textContent = `${level} деңгейі`;
+            document.getElementById('quizTitle').textContent = testData.title;
+
+            document.getElementById('testSelectionView').classList.add('hidden');
+            document.getElementById('testResultSummary').classList.add('hidden');
+            document.getElementById('activeTestRunner').classList.remove('hidden');
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const testData = testBank[activeTestLevel];
+            const qObj = testData.questions[currentQuestionIndex];
+            const totalQ = testData.questions.length;
+
+            selectedOptionIndex = null;
+            document.getElementById('quizNextBtn').disabled = true;
+            document.getElementById('quizNextBtn').textContent = currentQuestionIndex === totalQ - 1 ? 'Тестті аяқтау ✓' : 'Келесі сұрақ →';
+
+            document.getElementById('quizProgressText').textContent = `${currentQuestionIndex + 1} / ${totalQ} сұрақ`;
+            document.getElementById('quizProgressBar').style.width = `${((currentQuestionIndex + 1) / totalQ) * 100}%`;
+
+            const skillMeta = englishSkills.find(s => s.key === qObj.skill);
+            document.getElementById('quizSkillBadge').textContent = `Тексерілетін дағды: ${skillMeta ? skillMeta.en + ' (' + skillMeta.kk + ')' : qObj.skill}`;
+            document.getElementById('quizQuestionText').textContent = qObj.q;
+
+            const optionsContainer = document.getElementById('quizOptionsContainer');
+            optionsContainer.innerHTML = qObj.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="quiz-opt-btn w-full text-left p-4 rounded-xl bg-white border-2 border-alashTan/50 hover:border-alashNavy text-sm font-medium text-alashNavy transition flex items-center gap-3 cursor-pointer">
+                    <span class="w-7 h-7 rounded-lg bg-alashBeige text-alashNavy font-bold text-xs flex items-center justify-center shrink-0">
+                        ${['A', 'B', 'C', 'D'][idx]}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(idx) {
+            selectedOptionIndex = idx;
+            document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                btn.classList.remove('border-alashNavy', 'bg-alashBeige/70');
+                btn.classList.add('border-alashTan/50', 'bg-white');
+            });
+
+            const chosenBtn = document.getElementById(`quiz-opt-${idx}`);
+            if (chosenBtn) {
+                chosenBtn.classList.remove('border-alashTan/50', 'bg-white');
+                chosenBtn.classList.add('border-alashNavy', 'bg-alashBeige/70');
+            }
+
+            document.getElementById('quizNextBtn').disabled = false;
+        }
+
+        function nextQuizQuestion() {
+            if (selectedOptionIndex === null) return;
+
+            const testData = testBank[activeTestLevel];
+            const qObj = testData.questions[currentQuestionIndex];
+            const isCorrect = selectedOptionIndex === qObj.answer;
+
+            quizAnswers.push({
+                skill: qObj.skill,
+                isCorrect: isCorrect
+            });
+
+            if (currentQuestionIndex < testData.questions.length - 1) {
+                currentQuestionIndex += 1;
+                renderQuizQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function finishTest() {
+            const testData = testBank[activeTestLevel];
+            let correctCount = 0;
+
+            // Update each skill score automatically based on test answers
+            quizAnswers.forEach(ans => {
+                const skillObj = englishSkills.find(s => s.key === ans.skill);
+                if (ans.isCorrect) {
+                    correctCount += 1;
+                    if (skillObj) {
+                        skillObj.score = Math.min(100, skillObj.score + 7);
+                    }
+                } else {
+                    if (skillObj) {
+                        skillObj.score = Math.max(20, skillObj.score - 4);
+                    }
+                }
+            });
+
+            const earnedXp = Math.round((correctCount / testData.questions.length) * testData.xp);
+            currentPoints += earnedXp;
+            completedTestsCount += 1;
+
+            document.getElementById('statPoints').textContent = currentPoints.toLocaleString('ru-RU') + ' XP';
+            document.getElementById('completedTestsCount').textContent = completedTestsCount;
+
+            // Show Result Summary
+            document.getElementById('activeTestRunner').classList.add('hidden');
+            document.getElementById('testResultSummary').classList.remove('hidden');
+
+            document.getElementById('resultTestTitle').textContent = `${testData.title}: ${correctCount} / ${testData.questions.length} дұрыс жауап`;
+            document.getElementById('resultXpBadge').textContent = `+${earnedXp} XP жиналды`;
+
+            const breakdownEl = document.getElementById('resultSkillBreakdown');
+            breakdownEl.innerHTML = quizAnswers.map(ans => {
+                const skillObj = englishSkills.find(s => s.key === ans.skill);
+                return `
+                    <div class="p-3 rounded-xl border ${ans.isCorrect ? 'bg-emerald-950/5 border-emerald-700/30' : 'bg-rose-950/5 border-rose-700/30'} flex items-center justify-between">
+                        <span class="text-xs font-bold text-alashNavy">${skillObj ? skillObj.en : ans.skill}</span>
+                        <span class="text-xs font-bold ${ans.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                            ${ans.isCorrect ? 'Дұрыс (+7%)' : 'Қате (-4%)'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            renderHexagonChart();
+            showToast(`Тест аяқталды! Алтыбұрышты статистика жаңартылды.`);
+        }
+
+        function cancelTest() {
+            resetTestView();
+        }
+
+        function resetTestView() {
+            document.getElementById('activeTestRunner').classList.add('hidden');
+            document.getElementById('testResultSummary').classList.add('hidden');
+            document.getElementById('testSelectionView').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // AUTOMATIC 6-AXIS HEXAGON RADAR CHART
+        // ==========================================
+        function renderHexagonChart() {
+            const cx = 230;
+            const cy = 230;
+            const maxRadius = 145;
+            const levels = [20, 40, 60, 80, 100];
+            const numSides = 6;
+
+            const gridGroup = document.getElementById('hexGridGroup');
+            const axesGroup = document.getElementById('hexAxesGroup');
+            const pointsGroup = document.getElementById('hexPointsGroup');
+            const labelsGroup = document.getElementById('hexLabelsGroup');
+            const polygon = document.getElementById('studentSkillPolygon');
+
+            if (!gridGroup) return;
+
+            gridGroup.innerHTML = '';
+            axesGroup.innerHTML = '';
+            pointsGroup.innerHTML = '';
+            labelsGroup.innerHTML = '';
+
+            const getPoint = (index, percentage) => {
+                const angleRad = ((Math.PI * 2) / numSides) * index - Math.PI / 2;
+                const r = (percentage / 100) * maxRadius;
+                return {
+                    x: cx + r * Math.cos(angleRad),
+                    y: cy + r * Math.sin(angleRad)
+                };
+            };
+
+            // 1. Concentric Hexagonal Webs
+            levels.forEach((lvl, idx) => {
+                const hexPts = [];
+                for (let i = 0; i < numSides; i++) {
+                    const pt = getPoint(i, lvl);
+                    hexPts.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
+                }
+                const ring = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                ring.setAttribute('points', hexPts.join(' '));
+                ring.setAttribute('fill', idx % 2 === 0 ? 'rgba(229, 226, 217, 0.35)' : 'rgba(255, 255, 255, 0.45)');
+                ring.setAttribute('stroke', lvl === 100 ? '#B48A3E' : '#CBB389');
+                ring.setAttribute('stroke-width', lvl === 100 ? '1.8' : '1');
+                if (lvl !== 100) ring.setAttribute('stroke-dasharray', '4 3');
+                gridGroup.appendChild(ring);
+
+                const topPt = getPoint(0, lvl);
+                const lvlText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                lvlText.setAttribute('x', cx + 6);
+                lvlText.setAttribute('y', topPt.y + 4);
+                lvlText.setAttribute('fill', '#6b7280');
+                lvlText.setAttribute('font-size', '10');
+                lvlText.textContent = `${lvl}%`;
+                gridGroup.appendChild(lvlText);
+            });
+
+            // Determine strongest & weakest skills automatically
+            let strongest = englishSkills[0];
+            let weakest = englishSkills[0];
+            let sum = 0;
+
+            englishSkills.forEach(s => {
+                sum += s.score;
+                if (s.score > strongest.score) strongest = s;
+                if (s.score < weakest.score) weakest = s;
+            });
+
+            const avg = Math.round(sum / englishSkills.length);
+            document.getElementById('avgSkillScore').textContent = `${avg}%`;
+
+            // Update Strength & Weakness Insight Cards
+            document.getElementById('strongestSkillBadge').textContent = `${strongest.en} (${strongest.kk}) • ${strongest.score}%`;
+            document.getElementById('strongestSkillDesc').textContent = strongest.strongAdvice;
+
+            document.getElementById('weakestSkillBadge').textContent = `${weakest.en} (${weakest.kk}) • ${weakest.score}%`;
+            document.getElementById('weakestSkillDesc').textContent = weakest.weakAdvice;
+
+            // 2. Draw 6 Axes, Data Polygon Vertices, and Outer Labels
+            const studentPolyCoords = [];
+
+            englishSkills.forEach((skill, i) => {
+                const outerPt = getPoint(i, 100);
+                const dataPt = getPoint(i, skill.score);
+                studentPolyCoords.push(`${dataPt.x.toFixed(1)},${dataPt.y.toFixed(1)}`);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', cx);
+                line.setAttribute('y1', cy);
+                line.setAttribute('x2', outerPt.x);
+                line.setAttribute('y2', outerPt.y);
+                line.setAttribute('stroke', '#CBB389');
+                line.setAttribute('stroke-width', '1.2');
+                axesGroup.appendChild(line);
+
+                const isStrongest = skill.key === strongest.key;
+                const isWeakest = skill.key === weakest.key;
+                const dotColor = isStrongest ? '#059669' : (isWeakest ? '#e11d48' : '#021833');
+
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('cx', dataPt.x);
+                dot.setAttribute('cy', dataPt.y);
+                dot.setAttribute('r', isStrongest || isWeakest ? '7' : '5.5');
+                dot.setAttribute('fill', dotColor);
+                dot.setAttribute('stroke', '#FFFFFF');
+                dot.setAttribute('stroke-width', '2');
+                pointsGroup.appendChild(dot);
+
+                const labelPt = getPoint(i, 124);
+                let textAnchor = 'middle';
+                if (i === 1 || i === 2) textAnchor = 'start';
+                if (i === 4 || i === 5) textAnchor = 'end';
+
+                const labelGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+                const titleText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                titleText.setAttribute('x', labelPt.x);
+                titleText.setAttribute('y', labelPt.y - 4);
+                titleText.setAttribute('text-anchor', textAnchor);
+                titleText.setAttribute('fill', '#021833');
+                titleText.setAttribute('font-size', '13');
+                titleText.setAttribute('font-weight', '700');
+                titleText.textContent = skill.en;
+
+                const subText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                subText.setAttribute('x', labelPt.x);
+                subText.setAttribute('y', labelPt.y + 12);
+                subText.setAttribute('text-anchor', textAnchor);
+                subText.setAttribute('fill', dotColor);
+                subText.setAttribute('font-size', '11.5');
+                subText.setAttribute('font-weight', '600');
+                subText.textContent = `${skill.kk} • ${skill.score}%`;
+
+                labelGroup.appendChild(titleText);
+                labelGroup.appendChild(subText);
+                labelsGroup.appendChild(labelGroup);
+            });
+
+            polygon.setAttribute('points', studentPolyCoords.join(' '));
+
+            // 3. Render Read-Only Progress Bars (No Manual Sliders)
+            const barsContainer = document.getElementById('skillBarsContainer');
+            if (barsContainer) {
+                barsContainer.innerHTML = englishSkills.map(skill => {
+                    const isStrong = skill.key === strongest.key;
+                    const isWeak = skill.key === weakest.key;
+                    const textClass = isStrong
+                        ? 'text-emerald-700 font-bold'
+                        : (isWeak ? 'text-rose-700 font-bold' : 'text-alashNavy font-semibold');
+                    const barColor = isStrong
+                        ? 'bg-emerald-600'
+                        : (isWeak ? 'bg-rose-600' : 'bg-alashNavy');
+
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-medium text-alashNavy">${skill.en} <span class="text-alashNavy/60">(${skill.kk})</span></span>
+                                <span class="${textClass}">${skill.score}%</span>
+                            </div>
+                            <div class="w-full bg-alashBeige rounded-full h-2 overflow-hidden">
+                                <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${skill.score}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Custom Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // Initialize Hexagon Chart on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHexagonChart();
+        });
+    </script>
+</body>
+</html>
